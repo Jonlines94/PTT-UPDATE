@@ -1074,5 +1074,254 @@
    ]
   ],
   "checked": "2026-10-11"
+ },
+ {
+  "slug": "icom-ic-m25-evo",
+  "name": "Icom IC-M25 EVO Handheld Marine VHF Radio",
+  "model": "IC-M25 EVO",
+  "brand": "Icom",
+  "categories": [
+   "marine-radios"
+  ],
+  "price": 149.99,
+  "from_price": false,
+  "in_stock": true,
+  "blurb": "Lightweight floating handheld marine VHF with USB-C charging and IPX7 waterproofing.",
+  "tag": "Marine",
+  "features": [
+   "Floating (buoyant) handheld marine VHF",
+   "IPX7 waterproofing (1m for 30 minutes)",
+   "USB-C charging",
+   "Up to 11 hours battery life",
+   "Supplied with antenna, belt clip, hand strap and USB-C cable"
+  ],
+  "specs": [
+   [
+    "Type",
+    "Handheld marine VHF"
+   ],
+   [
+    "Waterproofing",
+    "IPX7 (1m for 30 minutes)"
+   ],
+   [
+    "Charging",
+    "USB-C"
+   ],
+   [
+    "Battery life",
+    "Up to 11 hours"
+   ],
+   [
+    "Operating temperature",
+    "-15 to +55 C"
+   ]
+  ],
+  "source": "Icom UK suggested retail GBP179.99 inc VAT (150 ex VAT); specs from retailer listings (GTC, Force 4), Nov 2026",
+  "url": "",
+  "image": "",
+  "demo": true,
+  "checked": "2026-11-30"
+ },
+ {
+  "slug": "motorola-dm4401e",
+  "name": "Motorola DM4401e Digital Mobile Radio",
+  "model": "DM4401e",
+  "brand": "Motorola",
+  "categories": [
+   "mobile-radios",
+   "digital-radios",
+   "licensed-radios"
+  ],
+  "price": 415.8,
+  "from_price": false,
+  "in_stock": true,
+  "blurb": "In-vehicle MOTOTRBO digital mobile radio with GPS and Bluetooth, for fleets and base stations.",
+  "tag": "",
+  "features": [
+   "In-vehicle / base station digital mobile radio",
+   "GPS and Bluetooth",
+   "Lone Worker feature",
+   "32 channels",
+   "4 programmable buttons"
+  ],
+  "specs": [
+   [
+    "Mode",
+    "Digital and analogue (MOTOTRBO DM4000e series)"
+   ],
+   [
+    "Mounting",
+    "In-vehicle / base"
+   ],
+   [
+    "Power output",
+    "1-25W low, 1-40W high"
+   ],
+   [
+    "Channels",
+    "32"
+   ],
+   [
+    "Protection",
+    "IP54"
+   ],
+   [
+    "Dimensions",
+    "53 x 175 x 206 mm"
+   ],
+   [
+    "Weight",
+    "1.8 kg"
+   ],
+   [
+    "Licence",
+    "Licensed (Ofcom business radio licence required)"
+   ]
+  ],
+  "source": "GBP415.80 ex VAT from a UK retailer listing (2wayradioshop.co.uk), Nov 2026; specs from retailer listings",
+  "url": "",
+  "image": "",
+  "demo": true,
+  "checked": "2026-11-30"
+ },
+ {
+  "slug": "motorola-pmnn4491-impres-battery",
+  "name": "Motorola PMNN4491 IMPRES Li-Ion Battery 2100mAh",
+  "model": "PMNN4491",
+  "brand": "Motorola",
+  "categories": [
+   "batteries-chargers",
+   "accessories"
+  ],
+  "price": 117.0,
+  "from_price": false,
+  "in_stock": true,
+  "blurb": "IMPRES 2100mAh Li-Ion battery for Motorola DP2000 and DP4000 series radios.",
+  "tag": "",
+  "features": [
+   "IMPRES intelligent battery",
+   "IP68",
+   "For Motorola DP2000 and DP4000 series radios",
+   "Up to 28 hours (digital) on DP4000e"
+  ],
+  "specs": [
+   [
+    "Capacity",
+    "2100 mAh"
+   ],
+   [
+    "Chemistry",
+    "Li-Ion"
+   ],
+   [
+    "Type",
+    "IMPRES"
+   ],
+   [
+    "Weight",
+    "130 g"
+   ],
+   [
+    "Fits",
+    "DP2000 and DP4000 series (confirm your model)"
+   ]
+  ],
+  "source": "GBP117.00 ex VAT from a UK retailer listing (radio-shop.uk), Nov 2026",
+  "url": "",
+  "image": "",
+  "demo": true,
+  "checked": "2026-11-30"
+ },
+ {
+  "slug": "motorola-pmnn4543a-battery",
+  "name": "Motorola PMNN4543A Li-Ion Battery 2450mAh",
+  "model": "PMNN4543A",
+  "brand": "Motorola",
+  "categories": [
+   "batteries-chargers",
+   "accessories"
+  ],
+  "price": 65.41,
+  "from_price": false,
+  "in_stock": true,
+  "blurb": "Li-Ion IP68 2450mAh battery (non-IMPRES) for Motorola DP2000e and DP4000e series.",
+  "tag": "",
+  "features": [
+   "IP68",
+   "Non-IMPRES",
+   "Average 350 charge cycles",
+   "For DP2400e, DP2600e, DP4400e, DP4600e, DP4800e, DP4401e, DP4601e and DP4801e"
+  ],
+  "specs": [
+   [
+    "Capacity",
+    "2450 mAh"
+   ],
+   [
+    "Chemistry",
+    "Li-Ion"
+   ],
+   [
+    "Type",
+    "Non-IMPRES"
+   ],
+   [
+    "Protection",
+    "IP68"
+   ],
+   [
+    "Average charge cycles",
+    "350"
+   ]
+  ],
+  "source": "GBP65.41 ex VAT from a UK retailer listing (2wayradioshop.co.uk), Nov 2026",
+  "url": "",
+  "image": "",
+  "demo": true,
+  "checked": "2026-11-30"
+ },
+ {
+  "slug": "motorola-pmpn4572a-single-charger",
+  "name": "Motorola IMPRES Single Unit Charger (UK PSU) PMPN4572A",
+  "model": "PMPN4572A",
+  "brand": "Motorola",
+  "categories": [
+   "batteries-chargers",
+   "accessories"
+  ],
+  "price": 69.99,
+  "from_price": false,
+  "in_stock": true,
+  "blurb": "Single-unit IMPRES charger with UK power supply for DP4000 series and R7 radios.",
+  "tag": "",
+  "features": [
+   "IMPRES single unit charger",
+   "UK power supply",
+   "For DP4000 series and R7 radios (confirm your model)"
+  ],
+  "specs": [
+   [
+    "Type",
+    "Single unit charger"
+   ],
+   [
+    "Charging",
+    "IMPRES"
+   ],
+   [
+    "Power supply",
+    "UK"
+   ],
+   [
+    "Part number",
+    "PMPN4572A"
+   ]
+  ],
+  "source": "GBP69.99 ex VAT from a UK retailer listing (radio-shop.uk), Nov 2026",
+  "url": "",
+  "image": "",
+  "demo": true,
+  "checked": "2026-11-30"
  }
 ]

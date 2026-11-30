@@ -21,6 +21,10 @@ BASEPATH = (urlparse(SITE_URL).path.rstrip("/") + "/")
 CO = C.COMPANY
 VAT = 1.2
 
+try:
+    REVIEWS = json.load(open(os.path.join(ROOT, "data", "reviews.json"), encoding="utf-8"))
+except FileNotFoundError:
+    REVIEWS = []
 PRODUCTS = json.load(open(os.path.join(ROOT, "data", "products.json"), encoding="utf-8"))
 BY_SLUG = {p["slug"]: p for p in PRODUCTS}
 CAT = {c[0]: c for c in C.CATEGORIES}
@@ -113,7 +117,8 @@ def footer_html(r):
 <p>Independent supplier of professional two-way radio equipment, systems and services across the UK.</p>
 <ul><li>{icon("phone")} <a href="tel:{CO["phone_tel"]}">{CO["phone"]}</a></li>
 <li>{icon("mail")} <a href="mailto:{CO["email"]}">{CO["email"]}</a></li>
-<li>{icon("pin")} {CO["street"]}, {CO["town"]}, {CO["county"]} {CO["postcode"]}</li></ul></div>
+<li>{icon("pin")} {CO["street"]}, {CO["town"]}, {CO["county"]} {CO["postcode"]}</li>
+<li>{icon("check")} Open {CO["hours_short"]}</li></ul></div>
 <div><h2>Shop</h2><ul>{cats}<li><a href="{r}quote/">Your quote list</a></li></ul></div>
 <div><h2>Services</h2><ul>{svcs}</ul></div>
 <div><h2>Industries</h2><ul>{inds}</ul></div>
@@ -156,7 +161,7 @@ def layout(path, title, desc, body, *, depth=None, schema=None, og_image="assets
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="topbar"><div class="wrap"><span>Independent two-way radio specialists &middot; {CO["town"]}, {CO["county"]}</span>
+<div class="topbar"><div class="wrap"><span>Independent two-way radio specialists &middot; Open {CO["hours_short"]}</span>
 <span class="tb-links"><a href="tel:{CO["phone_tel"]}">{CO["phone"]}</a><a href="mailto:{CO["email"]}">{CO["email"]}</a></span></div></div>
 <header class="site"><div class="wrap">
 <a class="brand" href="{r}" aria-label="PTT Solutions home"><img src="{r}assets/img/logo.png" alt="PTT Solutions" width="119" height="40"></a>
@@ -208,15 +213,34 @@ def faq_schema(faqs):
 def price_html(p):
     return f'<span class="price">{"From " if p["from_price"] else ""}{money(p["price"])}<small>ex VAT</small></span>'
 
+IMG_EXT = ("jpg", "jpeg", "png", "webp", "avif")
+def pimg_src(p, r):
+    """Local override assets/img/products/<slug>.<ext> wins, then the listed URL, else ''."""
+    for e in IMG_EXT:
+        if os.path.exists(os.path.join(ROOT, "assets", "img", "products", f"{p['slug']}.{e}")):
+            return f"{r}assets/img/products/{p['slug']}.{e}"
+    return p.get("image", "")
+
+def pimg_abs(p):
+    s = pimg_src(p, "")
+    return s if s.startswith("http") else (f"{SITE_URL}/{s}" if s else "")
+
+def img_tag(p, r, extra=""):
+    src = pimg_src(p, r)
+    if not src:
+        return f'<span class="fallback" style="display:block">{icon("radio")}</span>'
+    return f'<img src="{esc(src)}" alt="{esc(p["name"])}" {extra} width="500" height="500" referrerpolicy="no-referrer"><span class="fallback">{icon("radio")}</span>'
+
 def pcard(p, r, compare=False):
     cats = " ".join(p["categories"])
     search = " ".join([p["name"], p["model"], p["brand"], p["blurb"]] + [CAT[c][1] for c in p["categories"] if c in CAT]).lower()
     pl = ("From " if p["from_price"] else "") + money(p["price"])
     href = f'{r}shop/{p["slug"]}/'
     badge = f'<span class="badge {p["tag"].lower()}">{esc(p["tag"])}</span>' if p.get("tag") else ""
+    if p.get("demo"): badge = '<span class="badge sample">Sample listing</span>'
     cmp_ = f'<label class="cmp"><input type="checkbox" data-slug="{p["slug"]}"> Compare</label>' if compare else ""
     return f'''<article class="pcard" data-slug="{p["slug"]}" data-name="{esc(p["name"])}" data-title="{esc(p["name"])}" data-brand="{esc(p["brand"])}" data-cats="{cats}" data-price="{p["price"]}" data-pricelabel="{pl}" data-stock="{1 if p["in_stock"] else 0}" data-search="{esc(search)}" data-href="{href}" data-specs="{esc(json.dumps(p["specs"]))}">
-<div class="pimg">{badge}<img src="{esc(p["image"])}" alt="{esc(p["name"])}" loading="lazy" width="500" height="500" referrerpolicy="no-referrer"><span class="fallback">{icon("radio")}</span></div>
+<div class="pimg">{badge}{img_tag(p, r, 'loading="lazy"')}</div>
 <div class="pbody"><span class="pbrand">{esc(p["brand"])}</span>
 <h3><a href="{href}">{esc(p["name"])}</a></h3>
 <p class="pblurb">{esc(p["blurb"])}</p>
@@ -277,6 +301,11 @@ def home():
     chips = "".join(f'<a href="shop/{c[0]}/">{esc(c[1])}</a>' for c in C.CATEGORIES)
     brands = "".join(f"<li>{b}</li>" for b in C.BRANDS)
     faqs = C.FAQS_GENERAL[:6]
+    if REVIEWS:
+        rc = "".join(f'<figure class="tile rv" style="margin:0"><blockquote style="margin:0"><p>&ldquo;{esc(x["text"])}&rdquo;</p></blockquote><figcaption style="color:var(--dim);font-size:.85rem">{esc(x.get("name",""))}{" &middot; " + esc(x["date"]) if x.get("date") else ""}{" &middot; " + "&#9733;" * int(x["rating"]) if x.get("rating") else ""}</figcaption></figure>' for x in REVIEWS[:6])
+        feedback = f'<section><div class="wrap"><div class="sec-head rv"><span class="eyebrow">Customer feedback</span><h2>What customers say</h2><p class="lead">Reviews from our Yell listing.</p></div><div class="grid g3">{rc}</div><p style="margin-top:1.5rem"><a class="link-arrow" href="{CO["yell_reviews"]}" target="_blank" rel="noopener">Read all reviews on Yell {icon("arrow")}</a></p></div></section>'
+    else:
+        feedback = f'<section><div class="wrap"><div class="note rv"><strong>Customer feedback.</strong> Read what customers say about PTT Solutions on our <a href="{CO["yell_reviews"]}" target="_blank" rel="noopener">Yell listing</a>.</div></div></section>'
     body = f'''
 <section class="hero"><div class="hero-bg" style="background-image:url(assets/img/hero-man-radio.jpg)" role="presentation"></div><div class="wrap">
 <span class="eyebrow">Independent two-way radio specialists</span>
@@ -328,17 +357,14 @@ def home():
 <div class="cta-row"><a class="btn btn-primary" href="services/radio-hire/">Ask about radio hire {icon("arrow")}</a><a class="btn btn-ghost" href="contact/?interest=Radio+hire">Request a quote</a></div></div>
 </div></section>
 
-<section><div class="wrap split">
-<div class="rv"><span class="eyebrow">Customer feedback</span><h2>See what customers say</h2>
-<p class="lead">We only show feedback that comes from real customers. You can read reviews of PTT Solutions on our Yell listing.</p>
-<a class="btn btn-ghost" href="{CO["yell_reviews"]}" target="_blank" rel="noopener">Read reviews on Yell {icon("arrow")}</a></div>
-<div class="rv d1"><span class="eyebrow">Questions</span><h2 style="font-size:1.6rem">Common questions</h2>{faq_block(faqs)}<p><a class="link-arrow" href="faq/">More questions answered {icon("arrow")}</a></p></div>
-</div></section>
+<section><div class="wrap narrow"><div class="sec-head"><span class="eyebrow">Questions</span><h2 style="font-size:1.8rem">Common questions</h2></div>{faq_block(faqs)}<p><a class="link-arrow" href="faq/">More questions answered {icon("arrow")}</a></p></div></section>
+{feedback}
 {final_cta(r)}'''
     org = {"@context": "https://schema.org", "@type": ["Organization", "LocalBusiness"], "name": CO["name"], "alternateName": "PTT Solutions",
            "url": SITE_URL + "/", "logo": SITE_URL + "/assets/img/logo.png", "image": SITE_URL + "/assets/img/hero-man-radio.jpg",
            "telephone": CO["phone_tel"], "email": CO["email"],
            "address": {"@type": "PostalAddress", "streetAddress": CO["street"], "addressLocality": CO["town"], "addressRegion": CO["county"], "postalCode": CO["postcode"], "addressCountry": "GB"},
+           "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "08:00", "closes": "17:00"}],
            "areaServed": "GB", "description": "Independent UK supplier of two-way radios, radio systems, programming, installation, coverage testing and hire.",
            "brand": [{"@type": "Brand", "name": b} for b in C.BRANDS]}
     web = {"@context": "https://schema.org", "@type": "WebSite", "name": "PTT Solutions", "url": SITE_URL + "/"}
@@ -376,7 +402,7 @@ def shop_index():
 <div>{shop_toolbar()}
 <div class="pgrid" id="plist">{cards}</div>
 <div class="empty" id="none"><p><strong>No products match.</strong></p><p>We supply far more than is listed online. <a href="{r}contact/?interest=Buying+radios">Tell us what you need</a> and we will quote.</p></div>
-<div class="note" style="margin-top:2rem"><strong>Prices and stock</strong> are shown as listed on our online shop and exclude VAT at 20%. Some products show a starting price because it depends on the variant you choose. Orders are completed securely on our shop; you can also request a quotation for any product.</div>
+<div class="note" style="margin-top:2rem"><strong>Prices and stock</strong> are shown as listed on our online shop and exclude VAT at 20%. Some products show a starting price because it depends on the variant you choose. Orders are completed securely on our shop; you can also request a quotation for any product. Items marked Sample listing are examples used while the new shop is being set up and are quote-only.</div>
 </div></div></div></section>
 {compare_ui()}{final_cta(r, interest="Buying radios", heading="Can't find what you need?", lead="We supply all major brands and not everything is listed online. Tell us what you are looking for.")}'''
     sch = [crumb_schema("shop/", [("Shop", None)]), {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Two-way radios and accessories", "url": SITE_URL + "/shop/"}]
@@ -416,14 +442,19 @@ def product_page(p):
     stock = f'<span class="stock{"" if p["in_stock"] else " out"}">{"In stock" if p["in_stock"] else "Currently out of stock. Ask us for the lead time."}</span>'
     var_note = "<br>Prices start from the figure shown and vary with the variant you choose on the shop." if p["from_price"] else ""
     badge = f'<span class="badge {p["tag"].lower()}">{esc(p["tag"])}</span>' if p.get("tag") else ""
+    if p.get("demo"): badge = '<span class="badge sample">Sample listing</span>'
+    buy = (f'<a class="btn btn-primary" href="{r}contact/?interest=Buying+radios">Request a quote {icon("arrow")}</a>' if p.get("demo")
+           else f'<a class="btn btn-primary" href="{esc(p["url"])}" target="_blank" rel="noopener">Buy on our secure shop {icon("arrow")}</a>')
+    ship = (f'Quoted items: delivery is confirmed on your quotation. <a href="{r}delivery/">Delivery, VAT and returns</a>.' if p.get("demo")
+            else f'Orders are completed on our online shop, where shipping is {CO["shipping"]} pounds per order. <a href="{r}delivery/">Delivery, VAT and returns</a>.')
     body = page_hero(r, [("Shop", r+"shop/"), (primary_label, r+f"shop/{primary}/"), (p["model"], None)], p["name"], p["blurb"]) .replace('<div class="page-hero">', '<div class="page-hero" style="padding-bottom:2rem">') + f'''
 <section style="padding-top:2.5rem"><div class="wrap"><div class="pdp">
-<div class="pimg" style="padding:0">{badge}<img src="{esc(p["image"])}" alt="{esc(p["name"])}" width="500" height="500" referrerpolicy="no-referrer"><span class="fallback">{icon("radio")}</span></div>
+<div class="pimg" style="padding:0">{badge}{img_tag(p, r)}</div>
 <div><span class="pbrand">{esc(p["brand"])} &middot; {esc(p["model"])}</span>
 <div class="pricebox">{price_html(p)}<div class="vat">{inc(p["price"])} including VAT at 20%{var_note}</div><div style="margin-top:.6rem">{stock}</div></div>
-<div class="cta-row" style="margin-top:0"><a class="btn btn-primary" href="{esc(p["url"])}" target="_blank" rel="noopener">Buy on our secure shop {icon("arrow")}</a>
+<div class="cta-row" style="margin-top:0">{buy}
 <button class="btn btn-ghost" type="button" data-quote-add data-slug="{p["slug"]}" data-name="{esc(p["name"])}">Add to quote</button></div>
-<p class="hint" style="margin-top:1rem">Orders are completed on our online shop. Shipping is {CO["shipping"]} pounds per order. <a href="{r}delivery/">Delivery, VAT and returns</a>.</p>
+<p class="hint" style="margin-top:1rem">{ship}</p>
 <h2 style="font-size:1.3rem;margin-top:2rem">Key features</h2><ul class="checklist">{feats}</ul>
 <h2 style="font-size:1.3rem;margin-top:2rem">Specification</h2><table class="spec"><tbody>{specs}</tbody></table>
 <div class="note"><strong>Before you order.</strong> Frequency band, licensing and accessory compatibility depend on your use. Tell us how you will use it and we will confirm it is the right fit. <a href="{r}contact/?interest=Buying+radios">Ask about this product</a>.</div>
@@ -435,10 +466,12 @@ def product_page(p):
              "seller": {"@type": "Organization", "name": CO["name"]},
              "priceSpecification": {"@type": "PriceSpecification", "price": f'{p["price"]:.2f}', "priceCurrency": "GBP", "valueAddedTaxIncluded": False}}
     if p["from_price"]: offer = {"@type": "AggregateOffer", "priceCurrency": "GBP", "lowPrice": f'{p["price"]:.2f}', "offerCount": 1, "availability": offer["availability"], "url": offer["url"]}
-    prod = {"@context": "https://schema.org", "@type": "Product", "name": p["name"], "sku": p["model"], "mpn": p["model"], "description": p["blurb"], "image": [p["image"]],
+    prod = {"@context": "https://schema.org", "@type": "Product", "name": p["name"], "sku": p["model"], "mpn": p["model"], "description": p["blurb"], "image": [pimg_abs(p)] if pimg_abs(p) else [],
             "brand": {"@type": "Brand", "name": p["brand"]}, "offers": offer}
+    schema = [crumb_schema(f'shop/{p["slug"]}/', [("Shop", None), (primary_label, None), (p["model"], None)])]
+    if not p.get("demo"): schema.insert(0, prod)
     return layout(f'shop/{p["slug"]}/', f'{p["name"]} | Buy UK | PTT Solutions', f'{p["blurb"]} Price from {money(p["price"])} ex VAT. Independent UK supplier.'[:300], body,
-                  schema=[prod, crumb_schema(f'shop/{p["slug"]}/', [("Shop", None), (primary_label, None), (p["model"], None)])], priority=0.7)
+                  schema=schema, priority=0.7)
 
 def shop_missing_note(): return ""
 
@@ -524,6 +557,7 @@ def contact():
 <li>{icon("phone")}<div><strong>Telephone</strong><a href="tel:{CO["phone_tel"]}">{CO["phone"]}</a></div></li>
 <li>{icon("mail")}<div><strong>Email</strong><a href="mailto:{CO["email"]}">{CO["email"]}</a></div></li>
 <li>{icon("pin")}<div><strong>Address</strong>{CO["name"]}<br>{CO["street"]}<br>{CO["town"]}, {CO["county"]} {CO["postcode"]}<br><a href="{CO["maps"]}" target="_blank" rel="noopener">View on Google Maps</a></div></li>
+<li>{icon("bell")}<div><strong>Opening hours</strong>{CO["hours_short"].capitalize()}<br><span style="color:var(--muted)">We work around the clock for urgent requirements. Call us.</span></div></li>
 <li>{icon("check")}<div><strong>Company number</strong>{CO["number"]}</div></li></ul></div>
 <div class="rv d1">{enquiry_form(r, heading="Send an enquiry")}</div></div></section>'''
     return layout("contact/", "Contact PTT Solutions: Two-Way Radio Advice and Quotes", "Call 01621 733123 or send an enquiry for two-way radio advice, quotations, hire and installation. PTT Solutions, Burnham-On-Crouch, Essex.", body,
@@ -543,7 +577,14 @@ def delivery():
     body = page_hero(r, [("Delivery, VAT & returns", None)], "Delivery, VAT and returns", "Clear terms before you buy.") + f'''
 <section><div class="wrap narrow">
 <h2>Prices and VAT</h2><p>Prices on this site are shown <strong>excluding VAT</strong>. VAT is added at the standard UK rate, currently 20 per cent. Product pages show the price including VAT as a guide; the final amount is confirmed at checkout or on your quotation.</p>
-<h2>Delivery</h2><p>Shipping on online shop orders is a flat {CO["shipping"]} pounds per order, as shown on our online shop. Delivery times depend on the product and current stock, so please contact us to confirm availability and lead time, especially for items shown as out of stock.</p>
+<h2>Delivery</h2>
+<table class="spec"><tbody>
+<tr><th scope="row">Online shop orders</th><td>Flat rate of {CO["shipping"]} pounds per order, charged at checkout on our online shop.</td></tr>
+<tr><th scope="row">Quoted items, hire and larger orders</th><td>Delivery is confirmed on your quotation before you commit.</td></tr>
+<tr><th scope="row">Delivery times</th><td>Depend on the product and current stock. Contact us to confirm availability and lead time, especially for items shown as out of stock.</td></tr>
+<tr><th scope="row">Installation and on-site work</th><td>Arranged and quoted as part of the service.</td></tr>
+</tbody></table>
+<p class="hint">Please check your order carefully on delivery and contact us promptly about anything damaged, missing or incorrect.</p>
 <h2>Returns and cancellations</h2><p>Orders placed through our online shop are covered by the shop's terms of use and trading terms. Please read them before you order: <a href="{CO["terms"]}" target="_blank" rel="noopener">terms of use</a> and <a href="{CO["trading"]}" target="_blank" rel="noopener">trading terms</a>. If you have a question about a return, call <a href="tel:{CO["phone_tel"]}">{CO["phone"]}</a> or email <a href="mailto:{CO["email"]}">{CO["email"]}</a>.</p>
 <h2>Licensing</h2><p>Licence-free radios (PMR446) need no licence. Licensed business radios require an Ofcom licence, which is the responsibility of the user. We can advise on what applies to your use.</p>
 <h2>Company</h2><p>{CO["name"]}, registered company number {CO["number"]}, {CO["street"]}, {CO["town"]}, {CO["county"]} {CO["postcode"]}.</p>
@@ -558,15 +599,22 @@ def faq_page():
 
 def privacy():
     r = "../"
-    body = page_hero(r, [("Privacy", None)], "Privacy notice", "What this website does with your information.") + f'''
+    body = page_hero(r, [("Privacy", None)], "Privacy notice", "How PTT Solutions collects and uses personal information on this website.") + f'''
 <section><div class="wrap narrow">
-<h2>Enquiries</h2><p>When you send an enquiry, we receive the details you enter: your name, email, optional phone number and company, and the answers about your requirement. We use them only to reply to you about your enquiry.</p>
-<h2>Your quote list</h2><p>If you use Add to quote, your selection is stored in your own browser (local storage) so it is still there when you return. It is not sent to us unless you submit an enquiry.</p>
-<h2>Cookies and tracking</h2><p>This website does not set advertising or analytics cookies.</p>
-<h2>Our online shop</h2><p>Purchases are completed on our online shop, which has its own <a href="{CO["privacy"]}" target="_blank" rel="noopener">privacy and cookie policy</a>.</p>
-<h2>Contact</h2><p>{CO["name"]}, {CO["street"]}, {CO["town"]}, {CO["county"]} {CO["postcode"]}. <a href="mailto:{CO["email"]}">{CO["email"]}</a>.</p>
+<p><strong>Last updated:</strong> {date.today().strftime("%d %B %Y")}</p>
+<h2>Who we are</h2><p>{CO["name"]} (company number {CO["number"]}), {CO["street"]}, {CO["town"]}, {CO["county"]} {CO["postcode"]}, is the controller of personal information collected through this website. Contact: <a href="mailto:{CO["email"]}">{CO["email"]}</a> or <a href="tel:{CO["phone_tel"]}">{CO["phone"]}</a>.</p>
+<h2>What we collect</h2><ul><li><strong>Enquiry details</strong>: name, email address, optional phone number and company, and the information you give about your requirement (sector, number of users, environment, location, intended use, and any products on your quote list).</li><li><strong>Messages you send us</strong> by email or telephone.</li></ul>
+<p>We do not ask for payment details on this website. Purchases are completed on our online shop (see below).</p>
+<h2>Why we use it, and our lawful basis</h2><p>We use your details to reply to your enquiry, prepare a quotation, supply goods or services you ask for, and keep records of that dealing. Our lawful bases are steps taken at your request before entering a contract, performing a contract, and our legitimate interests in running our business and responding to enquiries. Where law requires us to keep records (for example accounting records), we do so to meet our legal obligations.</p>
+<h2>Who we share it with</h2><p>We do not sell your information. We may share it with service providers who help us run our business, such as email and website providers and delivery carriers, only as needed for those purposes. We may disclose information where the law requires it.</p>
+<h2>How long we keep it</h2><p>We keep enquiry records only as long as needed to deal with your enquiry and any resulting order, and for a reasonable period afterwards in case you come back to us. Records we must keep by law are kept for the legally required period.</p>
+<h2>Your quote list, cookies and storage</h2><p>If you use Add to quote, your selection is saved in your own browser (local storage) so it is still there when you return. It is not sent to us unless you submit an enquiry. This website does not set advertising or analytics cookies. If that changes, we will update this notice and ask for consent where required.</p>
+<h2>Our online shop and other sites</h2><p>Purchases are completed on our online shop, which has its own <a href="{CO["privacy"]}" target="_blank" rel="noopener">privacy and cookie policy</a>. Links to other sites are covered by those sites' own notices.</p>
+<h2>Your rights</h2><p>Under UK data protection law you can ask us for access to the personal information we hold about you, and ask us to correct it, erase it, restrict or object to our use of it, or provide it in a portable format, in the circumstances the law allows. To do so, contact us using the details above. If you are unhappy with how we handle your information you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">ico.org.uk</a>.</p>
+<h2>Children</h2><p>This website is intended for business customers and is not aimed at children.</p>
+<h2>Changes</h2><p>We may update this notice from time to time. The date at the top shows when it was last changed.</p>
 </div></section>'''
-    return layout("privacy/", "Privacy Notice | PTT Solutions", "How PTT Solutions handles enquiry details and your quote list on this website.", body, priority=0.2)
+    return layout("privacy/", "Privacy Notice | PTT Solutions", "How PTT Solutions collects and uses personal information from enquiries and orders on this website.", body, schema=[crumb_schema("privacy/", [("Privacy", None)])], priority=0.2)
 
 def not_found():
     r = BASEPATH

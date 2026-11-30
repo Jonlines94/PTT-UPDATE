@@ -310,3 +310,5 @@ footer.site a{text-decoration:none}footer.site a:hover{color:#fff}
 .cta-final .inner>*,.split>*,.contact-cols>*,.pdp>*,.shop>*{min-width:0}
 [hidden]{display:none!important}
 @media(max-width:1020px){.nav-actions .btn{display:none}.topbar .wrap>span:first-child{display:none}.topbar .wrap{justify-content:center}}
+.badge.sample{background:#27406e;color:#cfe0ff}
+.badge.marine{background:#0d3a5c;color:#bfe3ff}
