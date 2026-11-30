@@ -145,7 +145,7 @@ def layout(path, title, desc, body, *, depth=None, schema=None, og_image="assets
 <meta name="description" content="{esc(desc)}">
 {robots}
 <link rel="canonical" href="{esc(canon)}">
-<meta name="theme-color" content="#0a1220">
+<meta name="theme-color" content="#0d0d0f">
 <meta property="og:type" content="website"><meta property="og:site_name" content="PTT Solutions">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{esc(canon)}"><meta property="og:image" content="{SITE_URL}/{og_image}"><meta property="og:locale" content="en_GB">
