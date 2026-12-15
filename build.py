@@ -307,128 +307,121 @@ def home():
         feedback = f'<section><div class="wrap"><div class="note rv"><strong>Customer feedback.</strong> Read what customers say about PTT Solutions on our <a href="{CO["yell_reviews"]}" target="_blank" rel="noopener">Yell listing</a>.</div></div></section>'
     tk = BY_SLUG.get("kenwood-tk3501t")
     tk_img = esc(pimg_src(tk, r)) if tk else ""
-    tk_price = f'{money(tk["price"])} <small>ex VAT</small>' if tk else ""
+    tk_price = money(tk["price"]) if tk else ""
+    svc_links = "".join(f'<a class="x-svc" href="services/{s["slug"]}/">{icon(s["icon"])}<span><strong>{esc(s["name"])}</strong><small>{esc(s["short"])}</small></span>{icon("arrow")}</a>' for s in C.SERVICES)
+    shots = [("industries/security/","security-guard","Security guard using a radio","Security","Discreet, dependable communication for patrols and events."),
+             ("industries/warehousing-logistics/","warehouse-radio","Warehouse worker using a radio","Warehousing","Hands-free radios across large, metal buildings."),
+             ("industries/retail/","retail-worker","Retail worker on a call","Retail and hospitality","Shop floor, tills and stockroom in step."),
+             ("industries/yachts-marine/","vessel-helm","Helm of a vessel","Marine","Crew, deck and interior communication afloat."),
+             ("services/yacht-connectivity/","yacht-aerial","Aerial view of a yacht at sea","Yacht connectivity","Managed Starlink and VPN at sea."),
+             ("industries/security/","security-earpiece","Security professional with an earpiece","Earpieces","Covert kits and headsets matched to your radios."),
+             ("industries/events-entertainment/","audio-equipment","Audio equipment","Events","Temporary systems for live events and productions."),
+             ("industries/yachts-marine/","boat-cockpit","Boat cockpit","On the water","Marine radios for leisure craft and crews.")]
+    slides = "".join(f'<a class="x-slide" href="{h}"><img src="assets/img/{img}.jpg" alt="{alt}" width="349" height="232" loading="lazy"><span class="x-slide-t">{cap}</span><span class="x-slide-s">{sub}</span></a>' for h,img,alt,cap,sub in shots)
+    feat_home = ["kenwood-tk3501t", "kenwood-tk3701d", "motorola-dp4401e", "motorola-r5-non-keypad-nkp"]
+    pcards = "".join(f'<a class="x-prod" href="shop/{p["slug"]}/"><span class="x-prod-img"><img src="{esc(pimg_src(p, r))}" alt="{esc(p["name"])}" width="500" height="500" loading="lazy" referrerpolicy="no-referrer"><span class="x-fallback">{icon("radio")}</span></span><span class="x-prod-b">{esc(p["brand"])}</span><span class="x-prod-n">{esc(p["name"])}</span><span class="x-prod-p">{"From " if p["from_price"] else ""}{money(p["price"])} <small>ex VAT</small></span></a>' for p in (BY_SLUG[s] for s in feat_home if s in BY_SLUG))
     body = f'''
-<section class="ahero"><div class="wrap">
-<p class="a-kicker rv">Digital communication equipment in the UK</p>
+<section class="x-hero"><div class="wrap">
+<p class="x-kicker rv">Digital communication equipment in the UK</p>
 <h1 class="rv">Clear on every channel.<br>Connected on every ocean.</h1>
-<p class="a-sub rv d1">Two-way radios for surveillance, security and business, from every major brand, supplied, programmed and installed across the UK. Now with managed Starlink and VPN for private yachts.</p>
-<div class="a-ctas rv d2"><a class="btn btn-primary" href="shop/">Shop radios</a><a class="btn btn-ghost" href="services/yacht-connectivity/">Explore yacht connectivity</a></div>
-<div class="hero-meta a-meta rv d3"><span>{icon("check")}Multi-brand and independent</span><span>{icon("check")}System design to installation</span><span>{icon("check")}Based in {CO["town"]}, Essex</span></div>
+<p class="x-sub rv d1">Two-way radios for security and business from every major brand. And now, managed Starlink for private yachts.</p>
+<div class="x-ctas rv d2"><a class="btn btn-primary" href="shop/">Shop radios</a><a class="x-link" href="services/yacht-connectivity/">Yacht connectivity &rsaquo;</a></div>
 </div>
-<div class="ahero-img rv d2"><img src="assets/img/hero-man-radio.jpg" alt="Professional using a two-way radio on site" width="1600" height="900" fetchpriority="high"></div>
+<figure class="x-hero-img rv d2"><img src="assets/img/hero-man-radio.jpg" alt="Professional using a two-way radio" width="1528" height="550" fetchpriority="high"></figure>
+<ul class="x-meta rv d3"><li>Multi-brand and independent</li><li>System design to installation</li><li>Based in {CO["town"]}, Essex</li></ul>
 </section>
 
-<section class="a-statement"><div class="wrap"><p class="rv">Over 10 years supplying every major brand. <span>Recommended by what you need, never by the label on the box.</span></p></div></section>
-<div class="brands"><div class="wrap"><p>Brands we supply</p><ul>{brands}</ul></div></div>
+<section class="x-statement"><div class="wrap"><p class="rv">Over 10 years supplying every major brand. <span>Recommended by what you need, never by the label on the box.</span></p>
+<ul class="x-brands rv d1">{brands}</ul></div></section>
 
-<section class="a-tiles"><div class="a-tiles-grid">
-<a class="a-tile rv" href="shop/kenwood-tk3501t/">
-<p class="a-tile-k">Our specialist radio</p>
+<section class="x-duo"><div class="x-duo-grid">
+<a class="x-panel x-panel-light rv" href="shop/kenwood-tk3501t/">
+<p class="x-eyebrow">Our specialist radio</p>
 <h2>Kenwood TK-3501T</h2>
-<p class="a-tile-s">Licence-free. Built to be heard.</p>
-<p class="a-tile-p">{tk_price}</p>
-<span class="a-links"><span>Buy &rsaquo;</span><span>Hire &rsaquo;</span></span>
-<div class="a-tile-img product"><img src="{tk_img}" alt="Kenwood TK-3501T licence-free radio" width="500" height="500" loading="lazy" referrerpolicy="no-referrer"></div>
+<p class="x-panel-s">Licence-free. Built to be heard.</p>
+<span class="x-panel-links"><span class="btn btn-primary btn-sm">Buy from {tk_price}</span><span class="x-link">Hire &rsaquo;</span></span>
+<span class="x-panel-prod"><img src="{tk_img}" alt="Kenwood TK-3501T" width="500" height="500" loading="lazy" referrerpolicy="no-referrer"><span class="x-fallback">{icon("radio")}</span></span>
 </a>
-<a class="a-tile rv d1" href="services/yacht-connectivity/">
-<p class="a-tile-k">New &middot; Yacht connectivity</p>
+<a class="x-panel x-panel-dark rv d1" href="services/yacht-connectivity/">
+<p class="x-eyebrow">New &middot; Yacht connectivity</p>
 <h2>Starlink at sea.</h2>
-<p class="a-tile-s">Bonded, secured and managed for you.</p>
-<p class="a-tile-p">Registered Starlink reseller</p>
-<span class="a-links"><span>Learn more &rsaquo;</span><span>Book an audit &rsaquo;</span></span>
-<div class="a-tile-img photo"><img src="assets/img/yacht-aerial.jpg" alt="Aerial view of a yacht at sea" width="800" height="600" loading="lazy"></div>
+<p class="x-panel-s">Bonded, secured and managed for you.</p>
+<span class="x-panel-links"><span class="btn btn-primary btn-sm">Learn more</span><span class="x-link">Book an audit &rsaquo;</span></span>
+<svg class="x-sea" viewBox="0 0 480 300" aria-hidden="true"><defs><linearGradient id="xg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9b489" stop-opacity=".55"/><stop offset="1" stop-color="#c9b489" stop-opacity="0"/></linearGradient></defs>
+<g fill="none" stroke="#c9b489" stroke-linecap="round"><path d="M240 120a40 40 0 0 1 0 0" /><path d="M200 112a56 56 0 0 1 80 0" stroke-width="2.2" opacity=".9"/><path d="M178 92a88 88 0 0 1 124 0" stroke-width="2" opacity=".6"/><path d="M156 72a120 120 0 0 1 168 0" stroke-width="1.8" opacity=".35"/></g>
+<circle cx="240" cy="132" r="5" fill="#c9b489"/><path d="M240 137v34" stroke="#c9b489" stroke-width="2"/>
+<path d="M150 196h196l-22 26H178z" fill="#f2ede3"/><path d="M190 196v-16h88l14 16z" fill="#d9d3c7"/><path d="M214 180v-9h44l8 9z" fill="#b9b2a5"/>
+<path d="M0 232c40 0 60-8 100-8s60 8 100 8 60-8 100-8 60 8 100 8 60-8 80-8" fill="none" stroke="#c9b489" stroke-opacity=".5" stroke-width="1.5"/>
+<path d="M0 252c40 0 60-8 100-8s60 8 100 8 60-8 100-8 60 8 100 8 60-8 80-8" fill="none" stroke="#c9b489" stroke-opacity=".28" stroke-width="1.5"/>
+<rect x="0" y="222" width="480" height="78" fill="url(#xg)" opacity=".25"/></svg>
 </a>
 </div></section>
 
-<section id="why"><div class="wrap">
-<div class="sec-head center rv"><h2>Why PTT.</h2></div>
-<div class="a-why">
-<div class="a-why-card rv">{icon("advice")}<h3>Impartial advice</h3><p>We recommend by requirement, not brand, across every major manufacturer.</p></div>
-<div class="a-why-card rv d1">{icon("install")}<h3>Installation</h3><p>On-site setup, feature operation and coverage testing before we hand over.</p></div>
-<div class="a-why-card rv d2">{icon("support")}<h3>Product support</h3><p>Help with programming, repairs, batteries and upgrades for as long as you need it.</p></div>
-<div class="a-why-card rv d3">{icon("design")}<h3>Solution design</h3><p>A system planned around your site, your team and the way you really work.</p></div>
+<section class="x-why" id="why"><div class="wrap">
+<h2 class="x-h rv">Why PTT.</h2>
+<div class="x-why-grid">
+<div class="x-why-c rv">{icon("advice")}<h3>Impartial advice</h3><p>We recommend by requirement, not brand, across every major manufacturer.</p></div>
+<div class="x-why-c rv d1">{icon("install")}<h3>Installation</h3><p>On-site setup, feature operation and coverage testing before we hand over.</p></div>
+<div class="x-why-c rv d2">{icon("support")}<h3>Product support</h3><p>Programming, repairs, batteries and upgrades for as long as you need.</p></div>
+<div class="x-why-c rv d3">{icon("design")}<h3>Solution design</h3><p>A system planned around your site, your team and how you really work.</p></div>
 </div>
-<div class="split a-why-split"><div class="rv"><h2>Advice you can trust, because we are not tied to one brand.</h2>
-<p class="lead">Because we supply Motorola, Kenwood, Hytera, Icom, RugGear and Telo, the recommendation fits your requirement rather than a manufacturer's catalogue.</p>
-<ul class="checklist"><li>{icon("check")}Independent, multi-brand advice</li><li>{icon("check")}One team from design to installation and support</li><li>{icon("check")}Coverage tested on your site, not just quoted from a data sheet</li><li>{icon("check")}Licence-free and licensed options explained plainly</li><li>{icon("check")}Clear pricing with VAT shown</li></ul></div>
-<div class="media rv d1" style="background-image:url(assets/img/security-earpiece.jpg)" role="img" aria-label="Security professional wearing a discreet radio earpiece"></div></div>
+<div class="x-trust rv"><h3>Advice you can trust, because we are not tied to one brand.</h3>
+<ul><li>Independent, multi-brand advice</li><li>One team from design to installation and support</li><li>Coverage tested on your site, not quoted from a data sheet</li><li>Licence-free and licensed options explained plainly</li><li>Clear pricing with VAT shown</li></ul></div>
 </div></section>
 
-<section id="solutions" class="band"><div class="wrap">
-<div class="sec-head center rv"><h2>Solutions.</h2><p class="lead">From a single radio to a complete system, you deal with one team that can advise, supply, configure, install and support.</p></div>
-<div class="grid g3">{svc_tiles}</div>
-<a class="a-notsure rv" href="contact/">{icon("advice")}<span><strong>Not sure where to start?</strong> Tell us how you work and we will recommend the right approach.</span><span class="go">Speak to an expert {icon("arrow")}</span></a></div></section>
-
-<section class="a-light"><div class="wrap">
-<div class="sec-head center rv"><h2>The future of digital communication.</h2><p class="lead">Digital and analogue radios for retail, industry, hospitality and the home. Choose the licence that fits.</p></div>
-<div class="a-pair">
-<div class="a-card rv"><p class="a-tile-k">For business</p><h3>Licensed radios</h3><p>Greater range, dedicated channels and the reliability that security, industry and large sites depend on.</p><a class="link-arrow" href="shop/digital-radios/">Shop licensed radios {icon("arrow")}</a></div>
-<div class="a-card rv d1"><p class="a-tile-k">For leisure and smaller teams</p><h3>Licence-free radios</h3><p>Ready out of the box for leisure, domestic and smaller business use, with no paperwork to sort first.</p><a class="link-arrow" href="shop/licence-free-radios/">Shop licence-free radios {icon("arrow")}</a></div>
+<section class="x-light"><div class="wrap">
+<h2 class="x-h rv">The future of digital communication.</h2>
+<p class="x-lead rv">Digital and analogue radios for retail, industry, hospitality and the home. Choose the licence that fits.</p>
+<div class="x-pair">
+<a class="x-card rv" href="shop/licensed-radios/"><p class="x-eyebrow">For business</p><h3>Licensed radios</h3><p>Greater range, dedicated channels and the reliability that security, industry and large sites depend on.</p><span class="x-link">Shop licensed &rsaquo;</span></a>
+<a class="x-card rv d1" href="shop/licence-free-radios/"><p class="x-eyebrow">For leisure and smaller teams</p><h3>Licence-free radios</h3><p>Ready out of the box, with no paperwork to sort first.</p><span class="x-link">Shop licence-free &rsaquo;</span></a>
 </div></div></section>
 
-<section id="featured"><div class="wrap">
-<div class="sec-head center rv"><h2>Popular radios and accessories.</h2><p class="lead">A selection from our online range. Prices are shown excluding VAT.</p></div>
-<div class="chips center rv">{chips}</div>
-<div class="pgrid rv">{cards}</div>
-<div class="a-ctas"><a class="btn btn-primary" href="shop/">View the full range</a><a class="btn btn-ghost" href="contact/?interest=Buying+radios">Can't see it? Ask us</a></div>
+<section class="x-shop"><div class="wrap">
+<div class="x-row-head rv"><h2 class="x-h">Popular radios.</h2><a class="x-link" href="shop/">View the full range &rsaquo;</a></div>
+<div class="x-prods rv">{pcards}</div>
+<div class="x-chips rv">{chips}</div>
 </div></section>
 
-<section class="a-gallery-sec"><div class="wrap">
-<div class="sec-head center rv"><h2>Wherever people need to talk.</h2></div>
-<div class="a-gallery g8">
-<a class="a-shot rv" href="industries/security/"><img src="assets/img/security-earpiece.jpg" alt="Security professional with a discreet earpiece" width="600" height="750" loading="lazy"><span>Discreet earpieces</span></a>
-<a class="a-shot rv d1" href="industries/warehousing-logistics/"><img src="assets/img/warehouse-radio.jpg" alt="Warehouse worker using a radio" width="600" height="750" loading="lazy"><span>Warehousing and logistics</span></a>
-<a class="a-shot rv d2" href="industries/yachts-marine/"><img src="assets/img/vessel-helm.jpg" alt="Helm of a vessel" width="600" height="750" loading="lazy"><span>Marine radios</span></a>
-<a class="a-shot rv d3" href="services/yacht-connectivity/"><img src="assets/img/yacht-aerial.jpg" alt="Aerial view of a yacht at sea" width="600" height="750" loading="lazy"><span>Yacht connectivity</span></a>
-<a class="a-shot rv" href="industries/retail/"><img src="assets/img/retail-worker.jpg" alt="Retail worker using a radio" width="600" height="750" loading="lazy"><span>Retail and hospitality</span></a>
-<a class="a-shot rv d1" href="industries/yachts-marine/"><img src="assets/img/boat-cockpit.jpg" alt="Boat cockpit with marine electronics" width="600" height="750" loading="lazy"><span>On the water</span></a>
-<a class="a-shot rv d2" href="industries/security/"><img src="assets/img/security-guard.jpg" alt="Security guard using a radio" width="600" height="750" loading="lazy"><span>Security</span></a>
-<a class="a-shot rv d3" href="industries/events-entertainment/"><img src="assets/img/audio-equipment.jpg" alt="Audio equipment for events" width="600" height="750" loading="lazy"><span>Events and audio</span></a>
+<section class="x-sectors"><div class="wrap">
+<div class="x-row-head rv"><h2 class="x-h">Wherever people need to talk.</h2>
+<div class="x-nav"><button type="button" class="x-arrow" data-scroll="-1" aria-label="Previous">{icon("arrow","flip")}</button><button type="button" class="x-arrow" data-scroll="1" aria-label="Next">{icon("arrow")}</button></div></div>
 </div>
-<p class="center-link"><a class="link-arrow" href="industries/">All industries {icon("arrow")}</a></p>
-</div></section>
+<div class="x-track rv" data-track tabindex="0" aria-label="Sectors we serve">{slides}<a class="x-slide x-slide-more" href="industries/"><span class="x-slide-t">All industries</span><span class="x-slide-s">Construction, education, facilities and more &rsaquo;</span></a></div>
+</section>
 
-<section class="band" id="industries"><div class="wrap">
-<div class="sec-head center rv"><h2>Different sectors, different radios.</h2>
-<p class="lead">A hotel, a warehouse and a yacht each need something different. Pick your sector to see what matters and what we recommend.</p></div>
-<div class="industry-grid">{ind_tiles}</div></div></section>
-
-<section class="a-yacht" id="yacht-connectivity"><div class="wrap">
-<div class="sec-head center rv"><p class="a-kicker">Yacht connectivity</p><h2>Home-grade internet. Anywhere at sea.</h2>
-<p class="lead">A registered Starlink reseller. We design, install and monitor the whole link, so owners, guests and crew simply stay connected.</p></div>
-<div class="a-tiers">
-<div class="a-tier rv"><h3>Connectivity</h3><p class="a-tier-s">Airtime, simply managed.</p><ul><li>Starlink maritime airtime</li><li>One monthly invoice</li><li>Plan and account management</li></ul></div>
-<div class="a-tier feat rv d1"><p class="a-tile-k">Most chosen</p><h3>Managed</h3><p class="a-tier-s">Never drops. Always secure.</p><ul><li>Everything in Connectivity</li><li>Multi-Starlink bonding, cellular and VSAT failover</li><li>Managed VPN for home-region streaming</li><li>Owner, guest and crew networks kept apart</li><li>Remote monitoring and alerts</li></ul></div>
-<div class="a-tier rv d2"><h3>Fully managed IT</h3><p class="a-tier-s">Your onboard IT team.</p><ul><li>Everything in Managed</li><li>Round-the-clock support</li><li>Firewall and cyber compliance</li><li>Crew Wi-Fi onboarding</li><li>AV and streaming support</li></ul></div>
+<section class="x-yacht" id="yacht-connectivity"><div class="wrap">
+<p class="x-kicker rv">Yacht connectivity</p>
+<h2 class="x-h x-h-xl rv">Home-grade internet.<br>Anywhere at sea.</h2>
+<p class="x-lead rv">A registered Starlink reseller. We design, install and monitor the whole link, so owners, guests and crew simply stay connected.</p>
+<div class="x-tiers">
+<div class="x-tier rv"><h3>Connectivity</h3><p class="x-tier-s">Airtime, simply managed.</p><ul><li>Starlink maritime airtime</li><li>One monthly invoice</li><li>Plan and account management</li></ul></div>
+<div class="x-tier x-tier-feat rv d1"><p class="x-eyebrow">Most chosen</p><h3>Managed</h3><p class="x-tier-s">Never drops. Always secure.</p><ul><li>Everything in Connectivity</li><li>Multi-Starlink bonding with cellular and VSAT failover</li><li>Managed VPN for home-region streaming</li><li>Owner, guest and crew networks kept apart</li><li>Remote monitoring and alerts</li></ul></div>
+<div class="x-tier rv d2"><h3>Fully managed IT</h3><p class="x-tier-s">Your onboard IT team.</p><ul><li>Everything in Managed</li><li>Round-the-clock support</li><li>Firewall and cyber compliance</li><li>Crew Wi-Fi onboarding</li><li>AV and streaming support</li></ul></div>
 </div>
-<p class="a-proof rv">Our managed VPN is trusted by Castor Marine.</p>
-<div class="a-ctas"><a class="btn btn-primary" href="contact/?interest=Yacht+connectivity">Book a free connectivity audit</a><a class="btn btn-ghost" href="services/yacht-connectivity/">How it works</a></div>
+<p class="x-proof rv">Our managed VPN is trusted by Castor Marine.</p>
+<div class="x-ctas rv"><a class="btn btn-primary" href="contact/?interest=Yacht+connectivity">Book a free connectivity audit</a><a class="x-link" href="services/yacht-connectivity/">How it works &rsaquo;</a></div>
 </div></section>
 
-<section><div class="wrap">
-<div class="sec-head center rv"><h2>A simple process, whatever the size.</h2></div>
-<ol class="steps">
-<li class="rv"><h3>Discuss</h3><p>You tell us how your teams work, where, and what goes wrong today.</p></li>
-<li class="rv d1"><h3>Design</h3><p>We recommend equipment and, for larger sites, design the system and channel plan.</p></li>
-<li class="rv d2"><h3>Supply and configure</h3><p>Radios arrive programmed for your channels, groups and button functions.</p></li>
-<li class="rv d3"><h3>Install and test</h3><p>On-site set-up, a demonstration for your users and coverage testing.</p></li>
-</ol></div></section>
-
-<section class="band"><div class="wrap split rev">
-<div class="media panel rv">{icon("hire")}</div>
-<div class="rv d1"><h2>Hire or buy.</h2>
-<p class="lead">Hire is a practical option for events, short projects and trials. Tell us your dates, numbers and location, and we will recommend suitable equipment and quote. Or buy outright for a permanent fleet.</p>
-<div class="cta-row"><a class="btn btn-primary" href="services/radio-hire/">Ask about radio hire</a><a class="btn btn-ghost" href="shop/">Browse the shop</a></div></div>
+<section class="x-services" id="solutions"><div class="wrap">
+<div class="x-row-head rv"><h2 class="x-h">Everything, from one team.</h2><a class="x-link" href="services/">All services &rsaquo;</a></div>
+<div class="x-svc-grid rv">{svc_links}</div>
+<ol class="x-steps rv"><li><span>01</span><strong>Discuss</strong>How your teams work, and what goes wrong today.</li><li><span>02</span><strong>Design</strong>Equipment and, for larger sites, a channel plan.</li><li><span>03</span><strong>Configure</strong>Radios arrive programmed and ready to use.</li><li><span>04</span><strong>Install and test</strong>On-site set-up, training and coverage testing.</li></ol>
 </div></section>
 
-<section><div class="wrap narrow"><div class="sec-head"><h2 style="font-size:1.8rem">Common questions</h2></div>{faq_block(faqs)}<p><a class="link-arrow" href="faq/">More questions answered {icon("arrow")}</a></p></div></section>
-{feedback}
-<section class="a-connect"><div class="wrap">
-<h2 class="rv">Get connected.</h2>
-<p class="lead rv">Talk to a specialist about radios, hire or connectivity at sea.</p>
-<a class="a-phone rv" href="tel:{CO["phone_tel"]}">{CO["phone"]}</a>
-<p class="a-contact rv"><a href="mailto:{CO["email"]}">{CO["email"]}</a> <span>&middot;</span> {CO["street"]}, {CO["town"]}, {CO["county"]} {CO["postcode"]}</p>
+<section class="x-light x-hire"><div class="wrap">
+<h2 class="x-h rv">Hire or buy.</h2>
+<p class="x-lead rv">Short-term hire for events, projects and trials, or buy outright for a permanent fleet.</p>
+<div class="x-ctas rv"><a class="btn btn-dark" href="services/radio-hire/">Ask about hire</a><a class="x-link x-link-dark" href="shop/">Browse the shop &rsaquo;</a></div>
+</div></section>
+
+<section class="x-faq"><div class="wrap narrow"><h2 class="x-h rv">Questions.</h2>{faq_block(faqs)}<p><a class="x-link" href="faq/">More questions answered &rsaquo;</a></p></div></section>
+
+<section class="x-connect"><div class="wrap">
+<h2 class="x-h x-h-xl rv">Get connected.</h2>
+<p class="x-lead rv">Talk to a specialist about radios, hire or connectivity at sea.</p>
+<a class="x-phone rv" href="tel:{CO["phone_tel"]}">{CO["phone"]}</a>
+<p class="x-contact rv"><a href="mailto:{CO["email"]}">{CO["email"]}</a> <span>&middot;</span> {CO["street"]}, {CO["town"]} {CO["postcode"]} <span>&middot;</span> <a href="{CO["yell_reviews"]}" target="_blank" rel="noopener">Reviews on Yell</a></p>
 <form class="a-signup rv" data-signup data-endpoint="{esc(FORM_ENDPOINT)}" data-email="{CO["email"]}" novalidate>
 <label for="su-email">Join our mailing list</label>
 <div class="a-signup-row"><input id="su-email" name="email" type="email" autocomplete="email" placeholder="Email address" required><button class="btn btn-primary" type="submit">Subscribe</button></div>

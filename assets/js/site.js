@@ -235,3 +235,27 @@
     }
   });
 })();
+
+/* Carousel arrows */
+(function(){
+  var t=document.querySelector('[data-track]'); if(!t) return;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-scroll]'),function(b){
+    b.addEventListener('click',function(){
+      var s=t.querySelector('.x-slide'); var w=s?s.getBoundingClientRect().width+16:320;
+      t.scrollBy({left:w*parseInt(b.getAttribute('data-scroll'),10),behavior:'smooth'});
+    });
+  });
+  t.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var s=t.querySelector('.x-slide');var w=s?s.getBoundingClientRect().width+16:320;t.scrollBy({left:e.key==='ArrowRight'?w:-w,behavior:'smooth'});}
+  });
+})();
+
+/* Fallback for product photos that fail to load */
+(function(){
+  Array.prototype.forEach.call(document.querySelectorAll('.x-prod-img img,.x-panel-prod img'),function(img){
+    function fail(){img.parentNode.classList.add('noimg');}
+    img.addEventListener('error',fail);
+    if(img.complete&&img.naturalWidth===0&&img.getAttribute('src'))fail();
+    if(!img.getAttribute('src'))fail();
+  });
+})();
