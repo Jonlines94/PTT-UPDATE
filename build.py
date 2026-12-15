@@ -314,6 +314,7 @@ def home():
 <h1 class="rv">Clear on every channel.<br>Connected on every ocean.</h1>
 <p class="a-sub rv d1">Two-way radios for surveillance, security and business, from every major brand, supplied, programmed and installed across the UK. Now with managed Starlink and VPN for private yachts.</p>
 <div class="a-ctas rv d2"><a class="btn btn-primary" href="shop/">Shop radios</a><a class="btn btn-ghost" href="services/yacht-connectivity/">Explore yacht connectivity</a></div>
+<div class="hero-meta a-meta rv d3"><span>{icon("check")}Multi-brand and independent</span><span>{icon("check")}System design to installation</span><span>{icon("check")}Based in {CO["town"]}, Essex</span></div>
 </div>
 <div class="ahero-img rv d2"><img src="assets/img/hero-man-radio.jpg" alt="Professional using a two-way radio on site" width="1600" height="900" fetchpriority="high"></div>
 </section>
@@ -347,11 +348,17 @@ def home():
 <div class="a-why-card rv d1">{icon("install")}<h3>Installation</h3><p>On-site setup, feature operation and coverage testing before we hand over.</p></div>
 <div class="a-why-card rv d2">{icon("support")}<h3>Product support</h3><p>Help with programming, repairs, batteries and upgrades for as long as you need it.</p></div>
 <div class="a-why-card rv d3">{icon("design")}<h3>Solution design</h3><p>A system planned around your site, your team and the way you really work.</p></div>
-</div></div></section>
+</div>
+<div class="split a-why-split"><div class="rv"><h2>Advice you can trust, because we are not tied to one brand.</h2>
+<p class="lead">Because we supply Motorola, Kenwood, Hytera, Icom, RugGear and Telo, the recommendation fits your requirement rather than a manufacturer's catalogue.</p>
+<ul class="checklist"><li>{icon("check")}Independent, multi-brand advice</li><li>{icon("check")}One team from design to installation and support</li><li>{icon("check")}Coverage tested on your site, not just quoted from a data sheet</li><li>{icon("check")}Licence-free and licensed options explained plainly</li><li>{icon("check")}Clear pricing with VAT shown</li></ul></div>
+<div class="media rv d1" style="background-image:url(assets/img/security-earpiece.jpg)" role="img" aria-label="Security professional wearing a discreet radio earpiece"></div></div>
+</div></section>
 
 <section id="solutions" class="band"><div class="wrap">
 <div class="sec-head center rv"><h2>Solutions.</h2><p class="lead">From a single radio to a complete system, you deal with one team that can advise, supply, configure, install and support.</p></div>
-<div class="grid g3">{svc_tiles}</div></div></section>
+<div class="grid g3">{svc_tiles}</div>
+<a class="a-notsure rv" href="contact/">{icon("advice")}<span><strong>Not sure where to start?</strong> Tell us how you work and we will recommend the right approach.</span><span class="go">Speak to an expert {icon("arrow")}</span></a></div></section>
 
 <section class="a-light"><div class="wrap">
 <div class="sec-head center rv"><h2>The future of digital communication.</h2><p class="lead">Digital and analogue radios for retail, industry, hospitality and the home. Choose the licence that fits.</p></div>
@@ -369,11 +376,15 @@ def home():
 
 <section class="a-gallery-sec"><div class="wrap">
 <div class="sec-head center rv"><h2>Wherever people need to talk.</h2></div>
-<div class="a-gallery">
-<a class="a-shot rv" href="industries/security/"><img src="assets/img/security-guard.jpg" alt="Security guard using a radio" width="600" height="750" loading="lazy"><span>Security</span></a>
+<div class="a-gallery g8">
+<a class="a-shot rv" href="industries/security/"><img src="assets/img/security-earpiece.jpg" alt="Security professional with a discreet earpiece" width="600" height="750" loading="lazy"><span>Discreet earpieces</span></a>
 <a class="a-shot rv d1" href="industries/warehousing-logistics/"><img src="assets/img/warehouse-radio.jpg" alt="Warehouse worker using a radio" width="600" height="750" loading="lazy"><span>Warehousing and logistics</span></a>
-<a class="a-shot rv d2" href="industries/retail/"><img src="assets/img/retail-worker.jpg" alt="Retail worker with a radio earpiece" width="600" height="750" loading="lazy"><span>Retail and hospitality</span></a>
-<a class="a-shot rv d3" href="industries/yachts-marine/"><img src="assets/img/vessel-helm.jpg" alt="Helm of a vessel" width="600" height="750" loading="lazy"><span>Yachts and marine</span></a>
+<a class="a-shot rv d2" href="industries/yachts-marine/"><img src="assets/img/vessel-helm.jpg" alt="Helm of a vessel" width="600" height="750" loading="lazy"><span>Marine radios</span></a>
+<a class="a-shot rv d3" href="services/yacht-connectivity/"><img src="assets/img/yacht-aerial.jpg" alt="Aerial view of a yacht at sea" width="600" height="750" loading="lazy"><span>Yacht connectivity</span></a>
+<a class="a-shot rv" href="industries/retail/"><img src="assets/img/retail-worker.jpg" alt="Retail worker using a radio" width="600" height="750" loading="lazy"><span>Retail and hospitality</span></a>
+<a class="a-shot rv d1" href="industries/yachts-marine/"><img src="assets/img/boat-cockpit.jpg" alt="Boat cockpit with marine electronics" width="600" height="750" loading="lazy"><span>On the water</span></a>
+<a class="a-shot rv d2" href="industries/security/"><img src="assets/img/security-guard.jpg" alt="Security guard using a radio" width="600" height="750" loading="lazy"><span>Security</span></a>
+<a class="a-shot rv d3" href="industries/events-entertainment/"><img src="assets/img/audio-equipment.jpg" alt="Audio equipment for events" width="600" height="750" loading="lazy"><span>Events and audio</span></a>
 </div>
 <p class="center-link"><a class="link-arrow" href="industries/">All industries {icon("arrow")}</a></p>
 </div></section>
@@ -405,7 +416,7 @@ def home():
 </ol></div></section>
 
 <section class="band"><div class="wrap split rev">
-<div class="media rv" style="background-image:url(assets/img/security-earpiece.jpg)" role="img" aria-label="Professional wearing a discreet radio earpiece"></div>
+<div class="media panel rv">{icon("hire")}</div>
 <div class="rv d1"><h2>Hire or buy.</h2>
 <p class="lead">Hire is a practical option for events, short projects and trials. Tell us your dates, numbers and location, and we will recommend suitable equipment and quote. Or buy outright for a permanent fleet.</p>
 <div class="cta-row"><a class="btn btn-primary" href="services/radio-hire/">Ask about radio hire</a><a class="btn btn-ghost" href="shop/">Browse the shop</a></div></div>
