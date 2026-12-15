@@ -310,9 +310,9 @@ def home():
     tk_price = f'{money(tk["price"])} <small>ex VAT</small>' if tk else ""
     body = f'''
 <section class="ahero"><div class="wrap">
-<p class="a-kicker rv">Independent two-way radio specialists</p>
+<p class="a-kicker rv">Digital communication equipment in the UK</p>
 <h1 class="rv">Clear on every channel.<br>Connected on every ocean.</h1>
-<p class="a-sub rv d1">Professional two-way radios from every major brand, supplied, programmed and installed across the UK. Now with managed Starlink and VPN for private yachts.</p>
+<p class="a-sub rv d1">Two-way radios for surveillance, security and business, from every major brand, supplied, programmed and installed across the UK. Now with managed Starlink and VPN for private yachts.</p>
 <div class="a-ctas rv d2"><a class="btn btn-primary" href="shop/">Shop radios</a><a class="btn btn-ghost" href="services/yacht-connectivity/">Explore yacht connectivity</a></div>
 </div>
 <div class="ahero-img rv d2"><img src="assets/img/hero-man-radio.jpg" alt="Professional using a two-way radio on site" width="1600" height="900" fetchpriority="high"></div>
@@ -340,8 +340,17 @@ def home():
 </a>
 </div></section>
 
-<section id="solutions"><div class="wrap">
-<div class="sec-head center rv"><h2>Why PTT.</h2><p class="lead">From a single radio to a complete system, you deal with one team that can advise, supply, configure, install and support.</p></div>
+<section id="why"><div class="wrap">
+<div class="sec-head center rv"><h2>Why PTT.</h2></div>
+<div class="a-why">
+<div class="a-why-card rv">{icon("advice")}<h3>Impartial advice</h3><p>We recommend by requirement, not brand, across every major manufacturer.</p></div>
+<div class="a-why-card rv d1">{icon("install")}<h3>Installation</h3><p>On-site setup, feature operation and coverage testing before we hand over.</p></div>
+<div class="a-why-card rv d2">{icon("support")}<h3>Product support</h3><p>Help with programming, repairs, batteries and upgrades for as long as you need it.</p></div>
+<div class="a-why-card rv d3">{icon("design")}<h3>Solution design</h3><p>A system planned around your site, your team and the way you really work.</p></div>
+</div></div></section>
+
+<section id="solutions" class="band"><div class="wrap">
+<div class="sec-head center rv"><h2>Solutions.</h2><p class="lead">From a single radio to a complete system, you deal with one team that can advise, supply, configure, install and support.</p></div>
 <div class="grid g3">{svc_tiles}</div></div></section>
 
 <section class="a-light"><div class="wrap">
@@ -404,6 +413,17 @@ def home():
 
 <section><div class="wrap narrow"><div class="sec-head"><h2 style="font-size:1.8rem">Common questions</h2></div>{faq_block(faqs)}<p><a class="link-arrow" href="faq/">More questions answered {icon("arrow")}</a></p></div></section>
 {feedback}
+<section class="a-connect"><div class="wrap">
+<h2 class="rv">Get connected.</h2>
+<p class="lead rv">Talk to a specialist about radios, hire or connectivity at sea.</p>
+<a class="a-phone rv" href="tel:{CO["phone_tel"]}">{CO["phone"]}</a>
+<p class="a-contact rv"><a href="mailto:{CO["email"]}">{CO["email"]}</a> <span>&middot;</span> {CO["street"]}, {CO["town"]}, {CO["county"]} {CO["postcode"]}</p>
+<form class="a-signup rv" data-signup data-endpoint="{esc(FORM_ENDPOINT)}" data-email="{CO["email"]}" novalidate>
+<label for="su-email">Join our mailing list</label>
+<div class="a-signup-row"><input id="su-email" name="email" type="email" autocomplete="email" placeholder="Email address" required><button class="btn btn-primary" type="submit">Subscribe</button></div>
+<p class="a-signup-msg" role="status" aria-live="polite"></p>
+</form>
+</div></section>
 {final_cta(r)}'''
     org = {"@context": "https://schema.org", "@type": ["Organization", "LocalBusiness"], "name": CO["name"], "alternateName": "PTT Solutions",
            "url": SITE_URL + "/", "logo": SITE_URL + "/assets/img/logo.png", "image": SITE_URL + "/assets/img/hero-man-radio.jpg",

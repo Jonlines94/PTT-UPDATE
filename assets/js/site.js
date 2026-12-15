@@ -212,3 +212,26 @@
   var qi = new URLSearchParams(location.search).get('interest'), si = $('#f-interest');
   if (qi && si) { $$('option', si).forEach(function (o) { if (o.value === qi || o.textContent === qi) si.value = o.value; }); }
 })();
+
+/* Mailing list sign-up: posts to FORM_ENDPOINT when set, otherwise opens an email to the business */
+(function(){
+  var f=document.querySelector('form[data-signup]'); if(!f) return;
+  var msg=f.querySelector('.a-signup-msg');
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var em=f.email.value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg.textContent='Please enter a valid email address.';f.email.focus();return;}
+    var ep=f.getAttribute('data-endpoint');
+    if(ep){
+      var fd=new FormData(); fd.append('email',em); fd.append('_subject','Mailing list sign-up');
+      msg.textContent='Sending...';
+      fetch(ep,{method:'POST',body:fd,headers:{'Accept':'application/json'}}).then(function(r){
+        msg.textContent=r.ok?'Thanks, you are on the list.':'Sorry, that did not go through. Please email '+f.getAttribute('data-email')+'.';
+        if(r.ok) f.reset();
+      }).catch(function(){msg.textContent='Sorry, that did not go through. Please email '+f.getAttribute('data-email')+'.';});
+    } else {
+      location.href='mailto:'+f.getAttribute('data-email')+'?subject='+encodeURIComponent('Mailing list sign-up')+'&body='+encodeURIComponent('Please add '+em+' to the PTT Solutions mailing list.');
+      msg.textContent='Your email app should open to confirm. If it does not, email '+f.getAttribute('data-email')+' to join.';
+    }
+  });
+})();
