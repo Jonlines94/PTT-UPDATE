@@ -252,7 +252,7 @@ def tile(href, ic, h, p, go="Find out more"):
 
 def enquiry_form(r, heading="Tell us what you need", sub="Four quick questions, then your details. We reply with a recommendation and a quotation, not a sales script.", interest=None):
     def opts(items, sel=None): return "".join(f'<option value="{esc(o)}"{" selected" if o == sel else ""}>{esc(o)}</option>' for o in items)
-    interests = ["Buying radios", "Radio hire", "System design", "Installation", "Coverage testing", "Programming and configuration", "Technical support", "Not sure yet"]
+    interests = ["Buying radios", "Radio hire", "System design", "Installation", "Coverage testing", "Programming and configuration", "Technical support", "Yacht connectivity", "Not sure yet"]
     inds = [i["name"] for i in C.INDUSTRIES] + ["Domestic or leisure", "Other"]
     return f'''<div class="form-card"><h2 style="font-size:1.6rem">{esc(heading)}</h2><p class="lead" style="font-size:1rem">{esc(sub)}</p>
 <form class="wiz" data-enquiry novalidate action="mailto:{CO["email"]}" method="post" enctype="text/plain" style="margin-top:1.4rem">
@@ -295,7 +295,6 @@ def home():
     r = ""
     feat = ["motorola-dp4401e", "motorola-dp3441e", "motorola-sl1600", "motorola-r5-non-keypad-nkp", "kenwood-tk3701d", "kenwood-tk3501t", "g-shape-earpiece", "motorola-slr5500"]
     svc_tiles = "".join(tile(f'services/{s["slug"]}/', s["icon"], s["name"], s["short"]) for s in C.SERVICES)
-    svc_tiles += f'<a class="tile rv" href="contact/" style="background:var(--navy-800)">{icon("advice")}<h3>Not sure where to start?</h3><p>Tell us how you work and we will recommend the right approach.</p><span class="go">Speak to an expert {icon("arrow")}</span></a>'
     ind_tiles = "".join(tile(f'industries/{i["slug"]}/', i["icon"], i["name"], i["tile"], "Explore") for i in C.INDUSTRIES)
     cards = "".join(pcard(BY_SLUG[s], r) for s in feat)
     chips = "".join(f'<a href="shop/{c[0]}/">{esc(c[1])}</a>' for c in C.CATEGORIES)
@@ -306,59 +305,129 @@ def home():
         feedback = f'<section><div class="wrap"><div class="sec-head rv"><span class="eyebrow">Customer feedback</span><h2>What customers say</h2><p class="lead">Reviews from our Yell listing.</p></div><div class="grid g3">{rc}</div><p style="margin-top:1.5rem"><a class="link-arrow" href="{CO["yell_reviews"]}" target="_blank" rel="noopener">Read all reviews on Yell {icon("arrow")}</a></p></div></section>'
     else:
         feedback = f'<section><div class="wrap"><div class="note rv"><strong>Customer feedback.</strong> Read what customers say about PTT Solutions on our <a href="{CO["yell_reviews"]}" target="_blank" rel="noopener">Yell listing</a>.</div></div></section>'
+    tk = BY_SLUG.get("kenwood-tk3501t")
+    tk_img = esc(pimg_src(tk, r)) if tk else ""
+    tk_price = money(tk["price"]) if tk else ""
+    svc_links = "".join(f'<a class="x-svc" href="services/{s["slug"]}/">{icon(s["icon"])}<span><strong>{esc(s["name"])}</strong><small>{esc(s["short"])}</small></span>{icon("arrow")}</a>' for s in C.SERVICES)
+    shots = [("industries/security/","security-guard","Security guard using a radio","Security","Discreet, dependable communication for patrols and events."),
+             ("industries/warehousing-logistics/","warehouse-radio","Warehouse worker using a radio","Warehousing","Hands-free radios across large, metal buildings."),
+             ("industries/retail/","retail-worker","Retail worker on a call","Retail and hospitality","Shop floor, tills and stockroom in step."),
+             ("industries/yachts-marine/","vessel-helm","Helm of a vessel","Marine","Crew, deck and interior communication afloat."),
+             ("services/yacht-connectivity/","yacht-aerial","Aerial view of a yacht at sea","Yacht connectivity","Managed Starlink and VPN at sea."),
+             ("industries/security/","security-earpiece","Security professional with an earpiece","Earpieces","Covert kits and headsets matched to your radios."),
+             ("industries/events-entertainment/","audio-equipment","Audio equipment","Events","Temporary systems for live events and productions."),
+             ("industries/yachts-marine/","boat-cockpit","Boat cockpit","On the water","Marine radios for leisure craft and crews.")]
+    slides = "".join(f'<a class="x-slide" href="{h}"><img src="assets/img/{img}.jpg" alt="{alt}" width="349" height="232" loading="lazy"><span class="x-slide-t">{cap}</span><span class="x-slide-s">{sub}</span></a>' for h,img,alt,cap,sub in shots)
+    feat_home = ["kenwood-tk3501t", "kenwood-tk3701d", "motorola-dp4401e", "motorola-r5-non-keypad-nkp"]
+    pcards = "".join(f'<a class="x-prod" href="shop/{p["slug"]}/"><span class="x-prod-img"><img src="{esc(pimg_src(p, r))}" alt="{esc(p["name"])}" width="500" height="500" loading="lazy" referrerpolicy="no-referrer"><span class="x-fallback">{icon("radio")}</span></span><span class="x-prod-b">{esc(p["brand"])}</span><span class="x-prod-n">{esc(p["name"])}</span><span class="x-prod-p">{"From " if p["from_price"] else ""}{money(p["price"])} <small>ex VAT</small></span></a>' for p in (BY_SLUG[s] for s in feat_home if s in BY_SLUG))
     body = f'''
-<section class="hero"><div class="hero-bg" style="background-image:url(assets/img/hero-man-radio.jpg)" role="presentation"></div><div class="wrap">
-<span class="eyebrow">Independent two-way radio specialists</span>
-<h1>Radio systems, engineered around how you work.</h1>
-<p class="lead">We supply, design, programme and install professional two-way radios from every major brand, for sites, vessels, venues and teams across the UK.</p>
-<div class="cta-row"><a class="btn btn-primary" href="#solutions">Explore solutions {icon("arrow")}</a><a class="btn btn-ghost" href="contact/">Speak to an expert</a><a class="link-arrow" style="align-self:center;margin-left:.6rem" href="shop/">Browse the shop {icon("arrow")}</a></div>
-<div class="hero-meta"><span>{icon("check")}Multi-brand and independent</span><span>{icon("check")}System design to installation</span><span>{icon("check")}Based in {CO["town"]}, Essex</span></div>
-</div></section>
-<div class="brands"><div class="wrap"><p>Brands we supply</p><ul>{brands}</ul></div></div>
+<section class="x-hero"><div class="wrap">
+<p class="x-kicker rv">Digital communication equipment in the UK</p>
+<h1 class="rv">Clear on every channel.<br>Connected on every ocean.</h1>
+<p class="x-sub rv d1">Two-way radios for security and business from every major brand. And now, managed Starlink for private yachts.</p>
+<div class="x-ctas rv d2"><a class="btn btn-primary" href="shop/">Shop radios</a><a class="x-link" href="services/yacht-connectivity/">Yacht connectivity &rsaquo;</a></div>
+</div>
+<figure class="x-hero-img rv d2"><img src="assets/img/hero-man-radio.jpg" alt="Professional using a two-way radio" width="1528" height="550" fetchpriority="high"></figure>
+<ul class="x-meta rv d3"><li>Multi-brand and independent</li><li>System design to installation</li><li>Based in {CO["town"]}, Essex</li></ul>
+</section>
 
-<section id="solutions"><div class="wrap">
-<div class="sec-head rv"><span class="eyebrow">Solutions</span><h2>From a single radio to a complete system</h2>
-<p class="lead">Whatever the size of the job, you deal with one team that can advise, supply, configure, install and support.</p></div>
-<div class="grid g4">{svc_tiles}</div></div></section>
+<section class="x-statement"><div class="wrap"><p class="rv">Over 10 years supplying every major brand. <span>Recommended by what you need, never by the label on the box.</span></p>
+<ul class="x-brands rv d1">{brands}</ul></div></section>
 
-<section class="band" id="industries"><div class="wrap">
-<div class="sec-head rv"><span class="eyebrow">Industries</span><h2>Different sectors, different radios</h2>
-<p class="lead">A hotel, a warehouse and a yacht each need something different. Pick your sector to see what matters and what we recommend.</p></div>
-<div class="industry-grid">{ind_tiles}</div></div></section>
-
-<section id="featured"><div class="wrap">
-<div class="sec-head rv"><span class="eyebrow">Shop</span><h2>Popular radios and accessories</h2>
-<p class="lead">A selection from our online range. Prices are shown excluding VAT.</p></div>
-<div class="chips rv">{chips}</div>
-<div class="pgrid rv">{cards}</div>
-<div class="cta-row"><a class="btn btn-primary" href="shop/">View the full range {icon("arrow")}</a><a class="btn btn-ghost" href="contact/?interest=Buying+radios">Can't see it? Ask us</a></div>
-</div></section>
-
-<section class="band"><div class="wrap split">
-<div class="rv"><span class="eyebrow">Why PTT Solutions</span><h2>Advice you can trust, because we are not tied to one brand</h2>
-<p class="lead">Because we supply Motorola, Kenwood, Hytera, Icom, RugGear and Telo, the recommendation fits your requirement rather than a manufacturer's catalogue.</p>
-<ul class="checklist"><li>{icon("check")}Independent, multi-brand advice</li><li>{icon("check")}One team from design to installation and support</li><li>{icon("check")}Coverage tested on your site, not just quoted from a data sheet</li><li>{icon("check")}Licence-free and licensed options explained plainly</li><li>{icon("check")}Clear pricing with VAT shown</li></ul></div>
-<div class="media rv d1" style="background-image:url(assets/img/security-earpiece.jpg)" role="img" aria-label="Security professional wearing a discreet radio earpiece"></div>
-</div></section>
-
-<section><div class="wrap">
-<div class="sec-head center rv"><span class="eyebrow">How it works</span><h2>A simple process, whatever the size</h2></div>
-<ol class="steps">
-<li class="rv"><h3>Discuss</h3><p>You tell us how your teams work, where, and what goes wrong today.</p></li>
-<li class="rv d1"><h3>Design</h3><p>We recommend equipment and, for larger sites, design the system and channel plan.</p></li>
-<li class="rv d2"><h3>Supply and configure</h3><p>Radios arrive programmed for your channels, groups and button functions.</p></li>
-<li class="rv d3"><h3>Install and test</h3><p>On-site set-up, a demonstration for your users and coverage testing.</p></li>
-</ol></div></section>
-
-<section class="band"><div class="wrap split rev">
-<div class="media panel rv">{icon("hire")}</div>
-<div class="rv d1"><span class="eyebrow">Hire and business</span><h2>Need radios for a project or an event?</h2>
-<p class="lead">Hire is a practical option for events, short projects and trials. Tell us your dates, numbers and location, and we will recommend suitable equipment and quote.</p>
-<div class="cta-row"><a class="btn btn-primary" href="services/radio-hire/">Ask about radio hire {icon("arrow")}</a><a class="btn btn-ghost" href="contact/?interest=Radio+hire">Request a quote</a></div></div>
+<section class="x-duo"><div class="x-duo-grid">
+<a class="x-panel x-panel-light rv" href="shop/kenwood-tk3501t/">
+<p class="x-eyebrow">Our specialist radio</p>
+<h2>Kenwood TK-3501T</h2>
+<p class="x-panel-s">Licence-free. Built to be heard.</p>
+<span class="x-panel-links"><span class="btn btn-primary btn-sm">Buy from {tk_price}</span><span class="x-link">Hire &rsaquo;</span></span>
+<span class="x-panel-prod"><img src="{tk_img}" alt="Kenwood TK-3501T" width="500" height="500" loading="lazy" referrerpolicy="no-referrer"><span class="x-fallback">{icon("radio")}</span></span>
+</a>
+<a class="x-panel x-panel-dark rv d1" href="services/yacht-connectivity/">
+<p class="x-eyebrow">New &middot; Yacht connectivity</p>
+<h2>Starlink at sea.</h2>
+<p class="x-panel-s">Bonded, secured and managed for you.</p>
+<span class="x-panel-links"><span class="btn btn-primary btn-sm">Learn more</span><span class="x-link">Book an audit &rsaquo;</span></span>
+<svg class="x-sea" viewBox="0 0 480 300" aria-hidden="true"><defs><linearGradient id="xg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9b489" stop-opacity=".55"/><stop offset="1" stop-color="#c9b489" stop-opacity="0"/></linearGradient></defs>
+<g fill="none" stroke="#c9b489" stroke-linecap="round"><path d="M240 120a40 40 0 0 1 0 0" /><path d="M200 112a56 56 0 0 1 80 0" stroke-width="2.2" opacity=".9"/><path d="M178 92a88 88 0 0 1 124 0" stroke-width="2" opacity=".6"/><path d="M156 72a120 120 0 0 1 168 0" stroke-width="1.8" opacity=".35"/></g>
+<circle cx="240" cy="132" r="5" fill="#c9b489"/><path d="M240 137v34" stroke="#c9b489" stroke-width="2"/>
+<path d="M150 196h196l-22 26H178z" fill="#f2ede3"/><path d="M190 196v-16h88l14 16z" fill="#d9d3c7"/><path d="M214 180v-9h44l8 9z" fill="#b9b2a5"/>
+<path d="M0 232c40 0 60-8 100-8s60 8 100 8 60-8 100-8 60 8 100 8 60-8 80-8" fill="none" stroke="#c9b489" stroke-opacity=".5" stroke-width="1.5"/>
+<path d="M0 252c40 0 60-8 100-8s60 8 100 8 60-8 100-8 60 8 100 8 60-8 80-8" fill="none" stroke="#c9b489" stroke-opacity=".28" stroke-width="1.5"/>
+<rect x="0" y="222" width="480" height="78" fill="url(#xg)" opacity=".25"/></svg>
+</a>
 </div></section>
 
-<section><div class="wrap narrow"><div class="sec-head"><span class="eyebrow">Questions</span><h2 style="font-size:1.8rem">Common questions</h2></div>{faq_block(faqs)}<p><a class="link-arrow" href="faq/">More questions answered {icon("arrow")}</a></p></div></section>
-{feedback}
+<section class="x-why" id="why"><div class="wrap">
+<h2 class="x-h rv">Why PTT.</h2>
+<div class="x-why-grid">
+<div class="x-why-c rv">{icon("advice")}<h3>Impartial advice</h3><p>We recommend by requirement, not brand, across every major manufacturer.</p></div>
+<div class="x-why-c rv d1">{icon("install")}<h3>Installation</h3><p>On-site setup, feature operation and coverage testing before we hand over.</p></div>
+<div class="x-why-c rv d2">{icon("support")}<h3>Product support</h3><p>Programming, repairs, batteries and upgrades for as long as you need.</p></div>
+<div class="x-why-c rv d3">{icon("design")}<h3>Solution design</h3><p>A system planned around your site, your team and how you really work.</p></div>
+</div>
+<div class="x-trust rv"><h3>Advice you can trust, because we are not tied to one brand.</h3>
+<ul><li>Independent, multi-brand advice</li><li>One team from design to installation and support</li><li>Coverage tested on your site, not quoted from a data sheet</li><li>Licence-free and licensed options explained plainly</li><li>Clear pricing with VAT shown</li></ul></div>
+</div></section>
+
+<section class="x-light"><div class="wrap">
+<h2 class="x-h rv">The future of digital communication.</h2>
+<p class="x-lead rv">Digital and analogue radios for retail, industry, hospitality and the home. Choose the licence that fits.</p>
+<div class="x-pair">
+<a class="x-card rv" href="shop/licensed-radios/"><p class="x-eyebrow">For business</p><h3>Licensed radios</h3><p>Greater range, dedicated channels and the reliability that security, industry and large sites depend on.</p><span class="x-link">Shop licensed &rsaquo;</span></a>
+<a class="x-card rv d1" href="shop/licence-free-radios/"><p class="x-eyebrow">For leisure and smaller teams</p><h3>Licence-free radios</h3><p>Ready out of the box, with no paperwork to sort first.</p><span class="x-link">Shop licence-free &rsaquo;</span></a>
+</div></div></section>
+
+<section class="x-shop"><div class="wrap">
+<div class="x-row-head rv"><h2 class="x-h">Popular radios.</h2><a class="x-link" href="shop/">View the full range &rsaquo;</a></div>
+<div class="x-prods rv">{pcards}</div>
+<div class="x-chips rv">{chips}</div>
+</div></section>
+
+<section class="x-sectors"><div class="wrap">
+<div class="x-row-head rv"><h2 class="x-h">Wherever people need to talk.</h2>
+<div class="x-nav"><button type="button" class="x-arrow" data-scroll="-1" aria-label="Previous">{icon("arrow","flip")}</button><button type="button" class="x-arrow" data-scroll="1" aria-label="Next">{icon("arrow")}</button></div></div>
+</div>
+<div class="x-track rv" data-track tabindex="0" aria-label="Sectors we serve">{slides}<a class="x-slide x-slide-more" href="industries/"><span class="x-slide-t">All industries</span><span class="x-slide-s">Construction, education, facilities and more &rsaquo;</span></a></div>
+</section>
+
+<section class="x-yacht" id="yacht-connectivity"><div class="wrap">
+<p class="x-kicker rv">Yacht connectivity</p>
+<h2 class="x-h x-h-xl rv">Home-grade internet.<br>Anywhere at sea.</h2>
+<p class="x-lead rv">A registered Starlink reseller. We design, install and monitor the whole link, so owners, guests and crew simply stay connected.</p>
+<div class="x-tiers">
+<div class="x-tier rv"><h3>Connectivity</h3><p class="x-tier-s">Airtime, simply managed.</p><ul><li>Starlink maritime airtime</li><li>One monthly invoice</li><li>Plan and account management</li></ul></div>
+<div class="x-tier x-tier-feat rv d1"><p class="x-eyebrow">Most chosen</p><h3>Managed</h3><p class="x-tier-s">Never drops. Always secure.</p><ul><li>Everything in Connectivity</li><li>Multi-Starlink bonding with cellular and VSAT failover</li><li>Managed VPN for home-region streaming</li><li>Owner, guest and crew networks kept apart</li><li>Remote monitoring and alerts</li></ul></div>
+<div class="x-tier rv d2"><h3>Fully managed IT</h3><p class="x-tier-s">Your onboard IT team.</p><ul><li>Everything in Managed</li><li>Round-the-clock support</li><li>Firewall and cyber compliance</li><li>Crew Wi-Fi onboarding</li><li>AV and streaming support</li></ul></div>
+</div>
+<p class="x-proof rv">Our managed VPN is trusted by Castor Marine.</p>
+<div class="x-ctas rv"><a class="btn btn-primary" href="contact/?interest=Yacht+connectivity">Book a free connectivity audit</a><a class="x-link" href="services/yacht-connectivity/">How it works &rsaquo;</a></div>
+</div></section>
+
+<section class="x-services" id="solutions"><div class="wrap">
+<div class="x-row-head rv"><h2 class="x-h">Everything, from one team.</h2><a class="x-link" href="services/">All services &rsaquo;</a></div>
+<div class="x-svc-grid rv">{svc_links}</div>
+<ol class="x-steps rv"><li><span>01</span><strong>Discuss</strong>How your teams work, and what goes wrong today.</li><li><span>02</span><strong>Design</strong>Equipment and, for larger sites, a channel plan.</li><li><span>03</span><strong>Configure</strong>Radios arrive programmed and ready to use.</li><li><span>04</span><strong>Install and test</strong>On-site set-up, training and coverage testing.</li></ol>
+</div></section>
+
+<section class="x-light x-hire"><div class="wrap">
+<h2 class="x-h rv">Hire or buy.</h2>
+<p class="x-lead rv">Short-term hire for events, projects and trials, or buy outright for a permanent fleet.</p>
+<div class="x-ctas rv"><a class="btn btn-dark" href="services/radio-hire/">Ask about hire</a><a class="x-link x-link-dark" href="shop/">Browse the shop &rsaquo;</a></div>
+</div></section>
+
+<section class="x-faq"><div class="wrap narrow"><h2 class="x-h rv">Questions.</h2>{faq_block(faqs)}<p><a class="x-link" href="faq/">More questions answered &rsaquo;</a></p></div></section>
+
+<section class="x-connect"><div class="wrap">
+<h2 class="x-h x-h-xl rv">Get connected.</h2>
+<p class="x-lead rv">Talk to a specialist about radios, hire or connectivity at sea.</p>
+<a class="x-phone rv" href="tel:{CO["phone_tel"]}">{CO["phone"]}</a>
+<p class="x-contact rv"><a href="mailto:{CO["email"]}">{CO["email"]}</a> <span>&middot;</span> {CO["street"]}, {CO["town"]} {CO["postcode"]} <span>&middot;</span> <a href="{CO["yell_reviews"]}" target="_blank" rel="noopener">Reviews on Yell</a></p>
+<form class="a-signup rv" data-signup data-endpoint="{esc(FORM_ENDPOINT)}" data-email="{CO["email"]}" novalidate>
+<label for="su-email">Join our mailing list</label>
+<div class="a-signup-row"><input id="su-email" name="email" type="email" autocomplete="email" placeholder="Email address" required><button class="btn btn-primary" type="submit">Subscribe</button></div>
+<p class="a-signup-msg" role="status" aria-live="polite"></p>
+</form>
+</div></section>
 {final_cta(r)}'''
     org = {"@context": "https://schema.org", "@type": ["Organization", "LocalBusiness"], "name": CO["name"], "alternateName": "PTT Solutions",
            "url": SITE_URL + "/", "logo": SITE_URL + "/assets/img/logo.png", "image": SITE_URL + "/assets/img/hero-man-radio.jpg",
@@ -520,7 +589,7 @@ def service_page(s):
     pts = "".join(f'<li>{icon("check")}{esc(t)}</li>' for t in s["points"])
     others = "".join(tile(f'{r}services/{o["slug"]}/', o["icon"], o["name"], o["short"]) for o in C.SERVICES if o["slug"] != s["slug"])[:0]
     other_tiles = "".join(tile(f'{r}services/{o["slug"]}/', o["icon"], o["name"], o["short"]) for o in C.SERVICES if o["slug"] != s["slug"])[:]
-    interest = {"radio-hire": "Radio hire", "system-design": "System design", "installation": "Installation", "coverage-testing": "Coverage testing", "radio-programming": "Programming and configuration", "technical-support": "Technical support"}.get(s["slug"])
+    interest = {"radio-hire": "Radio hire", "system-design": "System design", "installation": "Installation", "coverage-testing": "Coverage testing", "radio-programming": "Programming and configuration", "technical-support": "Technical support", "yacht-connectivity": "Yacht connectivity"}.get(s["slug"])
     body = page_hero(r, [("Services", r+"services/"), (s["name"], None)], s["h1"], s["lead"], eyebrow="Service") + f'''
 <section><div class="wrap split"><div class="rv">{body_p}<ul class="checklist">{pts}</ul>
 <div class="note" style="margin-top:1.6rem"><strong>The outcome.</strong> {esc(s["outcome"])}</div></div>

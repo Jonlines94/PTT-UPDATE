@@ -212,3 +212,50 @@
   var qi = new URLSearchParams(location.search).get('interest'), si = $('#f-interest');
   if (qi && si) { $$('option', si).forEach(function (o) { if (o.value === qi || o.textContent === qi) si.value = o.value; }); }
 })();
+
+/* Mailing list sign-up: posts to FORM_ENDPOINT when set, otherwise opens an email to the business */
+(function(){
+  var f=document.querySelector('form[data-signup]'); if(!f) return;
+  var msg=f.querySelector('.a-signup-msg');
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var em=f.email.value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg.textContent='Please enter a valid email address.';f.email.focus();return;}
+    var ep=f.getAttribute('data-endpoint');
+    if(ep){
+      var fd=new FormData(); fd.append('email',em); fd.append('_subject','Mailing list sign-up');
+      msg.textContent='Sending...';
+      fetch(ep,{method:'POST',body:fd,headers:{'Accept':'application/json'}}).then(function(r){
+        msg.textContent=r.ok?'Thanks, you are on the list.':'Sorry, that did not go through. Please email '+f.getAttribute('data-email')+'.';
+        if(r.ok) f.reset();
+      }).catch(function(){msg.textContent='Sorry, that did not go through. Please email '+f.getAttribute('data-email')+'.';});
+    } else {
+      location.href='mailto:'+f.getAttribute('data-email')+'?subject='+encodeURIComponent('Mailing list sign-up')+'&body='+encodeURIComponent('Please add '+em+' to the PTT Solutions mailing list.');
+      msg.textContent='Your email app should open to confirm. If it does not, email '+f.getAttribute('data-email')+' to join.';
+    }
+  });
+})();
+
+/* Carousel arrows */
+(function(){
+  var t=document.querySelector('[data-track]'); if(!t) return;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-scroll]'),function(b){
+    b.addEventListener('click',function(){
+      var s=t.querySelector('.x-slide'); var w=s?s.getBoundingClientRect().width+16:320;
+      t.scrollBy({left:w*parseInt(b.getAttribute('data-scroll'),10),behavior:'smooth'});
+    });
+  });
+  t.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var s=t.querySelector('.x-slide');var w=s?s.getBoundingClientRect().width+16:320;t.scrollBy({left:e.key==='ArrowRight'?w:-w,behavior:'smooth'});}
+  });
+})();
+
+/* Fallback for product photos that fail to load */
+(function(){
+  Array.prototype.forEach.call(document.querySelectorAll('.x-prod-img img,.x-panel-prod img'),function(img){
+    function fail(){img.parentNode.classList.add('noimg');}
+    img.addEventListener('error',fail);
+    if(img.complete&&img.naturalWidth===0&&img.getAttribute('src'))fail();
+    if(!img.getAttribute('src'))fail();
+  });
+})();

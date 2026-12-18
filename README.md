@@ -1,6 +1,6 @@
 # PTT Solutions website
 
-Static, multi-page site for PTT Solutions Limited (independent two-way radio supplier, Burnham-On-Crouch). Navy / charcoal / electric blue design.
+Static, multi-page site for PTT Solutions Limited (independent two-way radio supplier, Burnham-On-Crouch). Black and champagne gold, Apple-style premium design. Includes managed Starlink and VPN yacht connectivity (`services/yacht-connectivity/`).
 
 Staging: https://jonlines94.github.io/PTT-UPDATE/ (noindex)
 

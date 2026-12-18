@@ -225,6 +225,28 @@ SERVICES = [
         ],
         "outcome": "Problems resolved by the people who know your system.",
     },
+    {
+        "slug": "yacht-connectivity",
+        "name": "Yacht connectivity",
+        "icon": "signal",
+        "short": "Managed Starlink, bonding and VPN for private yachts.",
+        "title": "Yacht Connectivity: Managed Starlink and VPN | PTT Solutions",
+        "desc": "Managed Starlink airtime, multi-link bonding, failover and VPN for private yachts, from a registered Starlink reseller. Designed, installed and monitored for you.",
+        "h1": "Yacht connectivity",
+        "lead": "Internet that behaves like it does at home, wherever the yacht is. We are a registered Starlink reseller and manage the whole link for you.",
+        "body": [
+            "Owners and guests expect streaming, video calls and work to just happen. Crew need reliable access too, kept separate from the owner's network. We design, install and monitor the whole connection, from the terminals and bonding to the VPN and Wi-Fi.",
+            "Choose the level that suits the vessel: Connectivity for airtime and billing, Managed for bonding, failover, VPN and monitoring, or Fully managed IT for round-the-clock support, firewall management, crew Wi-Fi onboarding and help with AV and streaming devices.",
+        ],
+        "points": [
+            "Starlink maritime airtime on one monthly invoice",
+            "Multi-Starlink bonding with cellular and VSAT failover",
+            "Managed VPN for home-region streaming and secure remote access",
+            "Owner, guest and crew networks kept apart",
+            "Remote monitoring and alerts, with support from the team that built it",
+        ],
+        "outcome": "One point of contact for the vessel's connectivity, and internet that stays up between ports.",
+    },
 ]
 
 FAQS_GENERAL = [
